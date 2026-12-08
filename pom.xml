@@ -41,10 +41,10 @@
     <maven.compiler.release>21</maven.compiler.release>
     <jacoco.version>0.8.16</jacoco.version>
     <lombok.version>1.18.48</lombok.version>
-    <adapter-platform.version>2.0.0-SNAPSHOT</adapter-platform.version>
+    <adapter-platform.version>2.0.1-SNAPSHOT</adapter-platform.version>
     <!-- the VanillaBP Process-Engine-API adapter this extension plugs into: it names the
          processing context the extension is wired with -->
-    <process-engine-api-adapter.version>2.0.0-SNAPSHOT</process-engine-api-adapter.version>
+    <process-engine-api-adapter.version>2.0.1-SNAPSHOT</process-engine-api-adapter.version>
     <!-- the Process-Engine-API itself: this extension reads the task information an engine
          delivers, so it compiles against the same version the adapter does -->
     <process-engine-api.version>1.8</process-engine-api.version>
