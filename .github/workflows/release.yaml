@@ -49,7 +49,7 @@ jobs:
       # ships 3.10 now, so the release brings its own 3.9. Remove this step once a plugin
       # version stages a clean bundle under Maven 3.10.
       - name: Use Maven 3.9
-        uses: ./.github/actions/use-maven
+        uses: vanillabp/maven-release-parent/.github/actions/use-maven@main
       - uses: actions/setup-java@v6
         with:
           java-version: 25
@@ -69,7 +69,7 @@ jobs:
             maven-${{ hashFiles('**/pom.xml') }}-
             maven-
       # the cache above can hold old snapshots of our own, so they go and Maven fetches the newest
-      - uses: ./.github/actions/forget-cached-snapshots
+      - uses: vanillabp/maven-release-parent/.github/actions/forget-cached-snapshots@main
       - name: Create the release branch
         run: git checkout -b release/${{ github.event.inputs.release_version }} origin/main
       - name: Set the release version
