@@ -46,7 +46,7 @@
          for all modules. It is the one Spring Boot 4.1.3 manages. It can go when the Quarkus
          BOM manages Lombok too, or when this build stops using Lombok. -->
     <lombok.version>1.18.48</lombok.version>
-    <adapter-platform.version>2.0.1-SNAPSHOT</adapter-platform.version>
+    <adapter-platform.version>2.0.1</adapter-platform.version>
     <!-- the VanillaBP Process-Engine-API adapter this extension plugs into: it names the
          processing context the extension is wired with -->
     <process-engine-api-adapter.version>2.0.1-SNAPSHOT</process-engine-api-adapter.version>
