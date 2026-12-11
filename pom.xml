@@ -55,7 +55,7 @@
     <process-engine-api.version>1.8</process-engine-api.version>
     <!-- the Business Cockpit itself: extensions-commons is the platform-neutral half of
          this extension and is consumed as a published artifact, never copied -->
-    <business-cockpit.version>1.0.0-SNAPSHOT</business-cockpit.version>
+    <business-cockpit.version>1.0.0</business-cockpit.version>
     <!-- where the build stops, the same number in every VanillaBP repository -->
     <coverage.threshold.spring-boot>85</coverage.threshold.spring-boot>
     <coverage.threshold.quarkus>85</coverage.threshold.quarkus>
