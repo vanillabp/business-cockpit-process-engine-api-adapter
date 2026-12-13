@@ -51,7 +51,11 @@
          processing context the extension is wired with -->
     <process-engine-api-adapter.version>2.0.1-SNAPSHOT</process-engine-api-adapter.version>
     <!-- the Process-Engine-API itself: this extension reads the task information an engine
-         delivers, so it compiles against the same version the adapter does -->
+         delivers, so it compiles against the same version the adapter does. Neither the
+         Spring Boot BOM nor the Quarkus BOM manages it, so the version stands here, where the
+         modules of both platforms see it. Keep it at the version of the adapter named above.
+         It can go once that adapter publishes a BOM which this POM imports, or once no module
+         here declares the API itself and takes it through the adapter. -->
     <process-engine-api.version>1.8</process-engine-api.version>
     <!-- the Business Cockpit itself: extensions-commons is the platform-neutral half of
          this extension and is consumed as a published artifact, never copied -->
