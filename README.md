@@ -192,6 +192,9 @@ the group of that publish, so it never takes the place of a waiting publish. A r
 issue with the label `nightly-build`, and a night which is still red is a comment on that issue. A
 green night after a red one is a comment too, and somebody closes the issue by hand.
 
+`main-build-issue.yaml` does the same for a red publish of `main` after a push, with the label
+`main-build`. A red push and a red night within 24 hours go into one issue.
+
 `publish-snapshots.yaml` also publishes the two coverage reports to GitHub Pages, which is
 what the badges at the top of this page link to. `deploy` runs every phase the pull-request build
 runs, so the number covers the whole test suite.
