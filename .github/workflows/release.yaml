@@ -42,6 +42,11 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # No release of this repository has run yet, so nothing was measured. The release builds
+    # what the publish of main builds, whose longest run took 6.8 minutes, and signs and
+    # uploads it on top. 45 minutes leaves room for a slow upload to Maven Central, and a
+    # release which hangs still frees its runner the same hour.
+    timeout-minutes: 45
     permissions:
       contents: write
       pull-requests: write
