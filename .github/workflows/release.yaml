@@ -5,7 +5,8 @@ name: Release
 #
 # No snapshot comes out of a release here. The Business Cockpit's release deploys the next
 # snapshot to Maven Central before it is done; this one only writes the next version into
-# the pull request back into main, and the publish of main deploys the snapshot from there.
+# the pull request back into the branch it was started on. That is mostly main, and the
+# publish of main deploys the snapshot from there.
 "on":
   workflow_dispatch:
     inputs:
@@ -34,6 +35,9 @@ concurrency:
 permissions:
   contents: write
 env:
+  # release-versions.sh from main of maven-release-parent, so a fix of the script reaches every
+  # repository at once.
+  RELEASE_VERSIONS_SH: "https://raw.githubusercontent.com/vanillabp/maven-release-parent/main/.github/scripts/release-versions.sh"
   # The inputs reach the scripts below as environment variables only. GitHub puts an
   # expression into a script before the shell reads it, so an input with shell syntax in it
   # would run as code.
@@ -42,9 +46,18 @@ env:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # No release of this repository has run yet, so nothing was measured. The release builds
+    # what the publish of main builds, whose longest run took 6.8 minutes, and signs and
+    # uploads it on top. 45 minutes leaves room for a slow upload to Maven Central, and a
+    # release which hangs still frees its runner the same hour.
+    timeout-minutes: 45
     permissions:
       contents: write
       pull-requests: write
+      # what the step which refuses an untested commit asks GitHub for
+      actions: read
+      checks: read
+      statuses: read
     steps:
       # Before everything else, because the inputs become the names of a branch, a tag and an
       # artifact. The version has to be three numbers: the next snapshot is calculated from it.
@@ -61,6 +74,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # Only a commit which one of the workflows named below has built and tested green is
+      # released, and nothing else may be red or still running on it. A red night or a red
+      # publish of the commit is a reason not to release it, even where the tests of the
+      # release build would pass by chance. The commit can be on any branch, a hotfix branch
+      # for example.
+      - name: Refuse a commit which has not passed all tests
+        env:
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/release-versions.sh" "$RELEASE_VERSIONS_SH"
+          bash "$RUNNER_TEMP/release-versions.sh" commit-is-green build.yaml nightly-build.yaml publish-snapshots.yaml
       # Maven 3.10 writes 'maven-metadata-local.xml' and '_remote.repositories' into the
       # staging directory of central-publishing-maven-plugin, and the Central Portal refuses
       # the bundle: "Bundle has content that does NOT have a .pom file". The runner image
@@ -88,8 +112,9 @@ jobs:
             maven-
       # the cache above can hold old snapshots of our own, so they go and Maven fetches the newest
       - uses: vanillabp/maven-release-parent/.github/actions/forget-cached-snapshots@main
+      # The commit this release was started on, which is the one the step above asked about
       - name: Create the release branch
-        run: git checkout -b "release/$VERSION" origin/main
+        run: git checkout -b "release/$VERSION" "$GITHUB_SHA"
       - name: Set the release version
         run: |
           mvn --batch-mode --no-transfer-progress versions:set \
@@ -97,9 +122,7 @@ jobs:
           find . -name pom.xml.versionsBackup -delete
       # a release must not depend on anything that can still change under it
       - name: No SNAPSHOT is left
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/release-versions.sh" "https://raw.githubusercontent.com/vanillabp/maven-release-parent/main/.github/scripts/release-versions.sh"
-          bash "$RUNNER_TEMP/release-versions.sh" no-snapshots
+        run: bash "$RUNNER_TEMP/release-versions.sh" no-snapshots
       # A release train builds the bundle of each release and keeps it as an Actions artifact.
       # release-train.yaml in maven-release-parent uploads the bundles of all repositories of
       # a train as one deployment, because Sonatype allows only a few deployments a month.
@@ -181,16 +204,16 @@ jobs:
           else
             git push origin "HEAD:release/$VERSION"
           fi
-      - name: Open the pull request back into main
+      - name: Open the pull request back into the branch
         run: |
-          if [ -n "$TRAIN" ] && [ -n "$(gh pr list --head "release/$VERSION" --state open --json number --jq '.[].number')" ]; then
+          if [ -n "$TRAIN" ] && [ -n "$(gh pr list --head "release/$VERSION" --base "$GITHUB_REF_NAME" --state open --json number --jq '.[].number')" ]; then
             echo "::warning::The pull request of release/$VERSION is open already. The release train '$TRAIN' reuses it."
             exit 0
           fi
           gh pr create \
-            --title "Merge release/$VERSION into main" \
+            --title "Merge release/$VERSION into $GITHUB_REF_NAME" \
             --body "Automated pull request to merge the release branch." \
-            --base main \
+            --base "$GITHUB_REF_NAME" \
             --head "release/$VERSION"
         env:
           GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"

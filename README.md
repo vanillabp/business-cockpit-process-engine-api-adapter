@@ -182,8 +182,11 @@ repositories compile against has to be what `main` holds rather than whichever b
 last. The build runs in a group per pull request and the publish in a group of its own. That way a
 publish never waits for a build, and a publish which is already running is never cancelled, because
 two runs which publish at the same time would overwrite each other. `release.yaml` is started by
-hand and publishes to Maven Central from a release branch. It deploys no snapshot, so it can run
-beside a publish.
+hand and publishes to Maven Central from a release branch. It refuses a commit which no green run
+of `build.yaml`, `nightly-build.yaml` or `publish-snapshots.yaml` has tested, or on which anything
+is red or still running. It can be started on a hotfix branch too. Start `build.yaml` there first,
+which tests and publishes nothing. The pull request with the next version goes to the branch the
+release was started on. A release deploys no snapshot, so it can run beside a publish.
 
 `nightly-build.yaml` runs `build.yaml` on `main` once a night, with the newest snapshots. So a
 `main` which a new snapshot of the platform or of the cockpit breaks is seen, even when nobody
@@ -191,6 +194,9 @@ pushed here. It publishes nothing. It waits for a publish which is running or wa
 the group of that publish, so it never takes the place of a waiting publish. A red night becomes one
 issue with the label `nightly-build`, and a night which is still red is a comment on that issue. A
 green night after a red one is a comment too, and somebody closes the issue by hand.
+
+`main-build-issue.yaml` does the same for a red publish of `main` after a push, with the label
+`main-build`. A red push and a red night within 24 hours go into one issue.
 
 `publish-snapshots.yaml` also publishes the two coverage reports to GitHub Pages, which is
 what the badges at the top of this page link to. `deploy` runs every phase the pull-request build

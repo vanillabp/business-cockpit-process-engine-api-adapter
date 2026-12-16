@@ -41,6 +41,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The longest of the last 22 green runs took 3.9 minutes, the median 3.4. 20 minutes is
+    # five times the longest. Without a limit a build which stops moving holds the runner for
+    # the six hours GitHub gives a job. The nightly build calls this workflow, so the limit
+    # holds for the night as well.
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: read
