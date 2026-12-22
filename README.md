@@ -176,7 +176,9 @@ apart: a run of spaces between two words, or two words a line continuation glued
 
 ## What CI runs
 
-`build.yaml` builds and tests a pull request. `publish-snapshots.yaml` publishes the
+`build.yaml` builds and tests a pull request. `dependency-review.yaml` compares the dependencies of
+a pull request with those of `main`. It fails when the pull request brings in a dependency with a
+known vulnerability of severity high or critical. `publish-snapshots.yaml` publishes the
 snapshot, and only for a push to `main`: the snapshot coordinates are shared, so what the other
 repositories compile against has to be what `main` holds rather than whichever branch was pushed
 last. The build runs in a group per pull request and the publish in a group of its own. That way a
