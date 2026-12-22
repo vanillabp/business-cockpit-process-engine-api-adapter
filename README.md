@@ -16,6 +16,25 @@ engine. This adapter is the half which runs in the workflow application. It watc
 and the workflows through the Process-Engine-API, asks the application what they are about, and
 hands the answer to the cockpit server.
 
+1. [Status](#status)<br>
+   What the extension does today and where the Process-Engine-API stops it.
+2. [What is here](#what-is-here)<br>
+   The modules and what each one holds.
+3. [How the probe shaped the design](#how-the-probe-shaped-the-design)<br>
+   Why the extension watches user tasks through a seam in the VanillaBP adapter.
+4. [Two sources, and what each of them answers](#two-sources-and-what-each-of-them-answers)<br>
+   What the memory of a node and the delivery log each answer.
+5. [Building](#building)<br>
+   How to build and test locally.
+6. [Test coverage](#test-coverage)<br>
+   Where the coverage reports are and where the build breaks.
+7. [What CI runs](#what-ci-runs)<br>
+   The workflows and the checks of a pull request.
+8. [Noteworthy & Contributors](#noteworthy--contributors)<br>
+   Who develops VanillaBP.
+9. [License](#license)<br>
+   The license of the code.
+
 ## Status
 
 The extension is here, on both platforms, and it works as far as the Process-Engine-API lets it.
@@ -176,7 +195,10 @@ apart: a run of spaces between two words, or two words a line continuation glued
 
 ## What CI runs
 
-`build.yaml` builds and tests a pull request. `dependency-review.yaml` compares the dependencies of
+`build.yaml` builds and tests a pull request. Its job `readme-toc-check` runs the shared check of
+[maven-release-parent](https://github.com/vanillabp/maven-release-parent). It fails a README with
+four or more `##` sections and no table of contents at its top. It does not check the anchors.
+`dependency-review.yaml` compares the dependencies of
 a pull request with those of `main`. It fails when the pull request brings in a dependency with a
 known vulnerability of severity high or critical. `publish-snapshots.yaml` publishes the
 snapshot, and only for a push to `main`: the snapshot coordinates are shared, so what the other
