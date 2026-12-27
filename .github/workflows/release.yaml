@@ -127,6 +127,10 @@ jobs:
       # a release must not depend on anything that can still change under it
       - name: No SNAPSHOT is left
         run: bash "$RUNNER_TEMP/release-versions.sh" no-snapshots
+      # The opposite mistake: a release of another VanillaBP repository which main names although
+      # that repository has changed since. An error in a release train, a list in a single release
+      - name: No older release of a repository whose main has changed
+        run: bash "$RUNNER_TEMP/release-versions.sh" stale-releases "$TRAIN"
       # A release train builds the bundle of each release and keeps it as an Actions artifact.
       # release-train.yaml in maven-release-parent uploads the bundles of all repositories of
       # a train as one deployment, because Sonatype allows only a few deployments a month.
